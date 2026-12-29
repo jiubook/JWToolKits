@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBCode 彩虹渐变文字生成器 | ColorCode</title>
+    <meta name="description" content="把文字转成多色渐变的 BBCode 或 HTML 颜色标签，支持彩虹配色、自定义色标、逐字渐变与一键复制。">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff3b30'/%3E%3Cstop offset='.5' stop-color='%23ffcc00'/%3E%3Cstop offset='1' stop-color='%23007aff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='url(%23g)'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg: #08080b;
+            --surface: #0f0f13;
+            --surface-2: #16161c;
+            --surface-3: #1b1b23;
+            --border: #222230;
+            --border-strong: #30303e;
+            --accent: #f5c518;
+            --accent-dim: rgba(245, 197, 24, 0.12);
+            --text: #e4e0d6;
+            --text-soft: #b3ac9f;
+            --text-muted: #8d877a;
+            --text-dim: #57534b;
+            --danger: #ff766b;
+            --radius: 10px;
+            --radius-sm: 6px;
+            --font-ui: 'MiSans', 'MiSans VF', system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'vivo Sans', 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Roboto', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { color-scheme: dark; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 14px;
+            font-weight: 300;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(245, 197, 24, 0.022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 197, 24, 0.022) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        ::selection { background: rgba(245, 197, 24, 0.28); color: #fff; }
+
+        button, input, select, textarea { font: inherit; color: inherit; }
+        button { font-family: inherit; }
+        a { color: inherit; }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 42px 0 46px;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 32px;
+            margin-bottom: 34px;
+        }
+
+        .hero-copy { max-width: 760px; }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 17px;
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 24px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        h1 {
+            font-family: var(--font-ui);
+            font-size: clamp(2.3rem, 5.5vw, 3.9rem);
+            font-weight: 400;
+            line-height: 1.02;
+            letter-spacing: -0.015em;
+        }
+
+        h1 em {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        .lede {
+            max-width: 68ch;
+            margin-top: 17px;
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.85;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            background: rgba(15, 15, 19, 0.62);
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+        }
+
+        .hero-spectrum {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 212px;
+            padding-bottom: 5px;
+            flex-shrink: 0;
+        }
+
+        .hero-spectrum-label {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .hero-spectrum-bar {
+            height: 8px;
+            border-radius: 100px;
+            background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de);
+            box-shadow: 0 0 30px rgba(0, 199, 190, 0.12);
+        }
+
+        /* ── Workspace ── */
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+            grid-template-areas:
+                'input preview'
+                'palette output';
+            gap: 18px;
+            align-items: start;
+        }
+
+        .card {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .card-input { grid-area: input; }
+        .card-palette { grid-area: palette; }
+        .card-preview { grid-area: preview; }
+        .card-output { grid-area: output; }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .step {
+            flex-shrink: 0;
+            color: var(--accent);
+            font-size: 10px;
+            letter-spacing: 0.12em;
+        }
+
+        .card h2 {
+            font-family: var(--font-ui);
+            font-size: 22px;
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        .meta {
+            flex-shrink: 0;
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        textarea {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            background: #0b0b10;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 13px;
+            line-height: 1.75;
+            letter-spacing: normal;
+            text-transform: none;
+            resize: vertical;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        textarea:focus {
+            border-color: rgba(245, 197, 24, 0.55);
+            box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.07);
+        }
+
+        textarea::placeholder { color: var(--text-muted); }
+
+        #inputText { min-height: 152px; }
+
+        .input-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        select {
+            width: 100%;
+            height: 38px;
+            padding: 0 32px 0 11px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: #0b0b10;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b665e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 10px 6px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            letter-spacing: 0;
+            text-transform: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        select:hover, select:focus { border-color: var(--border-strong); }
+        select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        select option { background: #101017; color: var(--text); }
+
+        .hint {
+            margin-top: 13px;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.75;
+        }
+
+        .hint code {
+            padding: 1px 4px;
+            border-radius: 3px;
+            background: var(--surface-2);
+            color: var(--text-soft);
+            font-family: var(--font-ui);
+            font-size: 10px;
+        }
+
+        /* ── Preview ── */
+        .preview-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            color: var(--text-soft);
+            font-size: 10px;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        input[type='color'] {
+            width: 38px;
+            height: 38px;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            appearance: none;
+            -webkit-appearance: none;
+            background: var(--surface);
+            cursor: pointer;
+        }
+
+        input[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type='color']::-webkit-color-swatch { border: none; border-radius: 4px; }
+        input[type='color']::-moz-color-swatch { border: none; border-radius: 4px; }
+
+        .preview-control input[type='color'] {
+            width: 24px;
+            height: 24px;
+            padding: 2px;
+            border-radius: 5px;
+            border-color: var(--border-strong);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+
+        .preview-stage {
+            height: 300px;
+            padding: 26px 24px;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: #fbf2db;
+            scrollbar-color: var(--border-strong) transparent;
+        }
+
+        .preview-stage::-webkit-scrollbar,
+        #outputCode::-webkit-scrollbar { width: 5px; height: 5px; }
+        .preview-stage::-webkit-scrollbar-track,
+        #outputCode::-webkit-scrollbar-track { background: transparent; }
+        .preview-stage::-webkit-scrollbar-thumb,
+        #outputCode::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--border-strong); }
+
+        .preview-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            max-width: 100%;
+            min-height: 100%;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-family: var(--font-ui);
+            font-size: clamp(1.55rem, 3.25vw, 2.35rem);
+            font-weight: 400;
+            line-height: 1.35;
+            letter-spacing: 0.01em;
+        }
+
+        .preview-line {
+            min-height: 1.35em;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .preview-char { white-space: pre-wrap; }
+
+        .preview-placeholder {
+            color: var(--preview-placeholder, var(--text-muted));
+            font-family: var(--font-ui);
+            font-size: 12px;
+            font-weight: 300;
+            letter-spacing: 0.04em;
+            white-space: normal;
+        }
+
+        .preview-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
+            color: var(--text-muted);
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .preview-footer span:last-child { color: var(--text-muted); }
+
+        /* ── Presets and stops ── */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .preset {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 7px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            background: var(--surface-2);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .preset:hover {
+            border-color: var(--border-strong);
+            background: var(--surface-3);
+        }
+
+        .preset:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .preset[aria-pressed='true'] {
+            border-color: rgba(245, 197, 24, 0.72);
+            box-shadow: 0 0 0 2px rgba(245, 197, 24, 0.07);
+        }
+
+        .preset-bar {
+            display: block;
+            height: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 4px;
+        }
+
+        .preset-meta {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .preset-name {
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .preset-count {
+            flex-shrink: 0;
+            color: var(--text-dim);
+            font-size: 9px;
+            letter-spacing: 0.02em;
+        }
+
+        .preset[aria-pressed='true'] .preset-name,
+        .preset[aria-pressed='true'] .preset-count { color: var(--accent); }
+
+        .ramp-shell {
+            position: relative;
+            margin: 4px 10px 18px;
+        }
+
+        .ramp {
+            height: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 6px;
+            background: #000;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+            cursor: crosshair;
+        }
+
+        .ramp-markers {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .stop-marker {
+            position: absolute;
+            top: 50%;
+            width: 17px;
+            height: 17px;
+            padding: 0;
+            border: 2px solid var(--surface);
+            border-radius: 50%;
+            outline: none;
+            background: var(--stop-color);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .stop-marker:hover {
+            transform: translate(-50%, -50%) scale(1.16);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.48);
+        }
+
+        .stop-marker[aria-pressed='true'] {
+            z-index: 2;
+            transform: translate(-50%, -50%) scale(1.16);
+            box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+        }
+
+        .stop-marker:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .stop-editor {
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface-2);
+        }
+
+        .stop-editor-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 13px;
+        }
+
+        .stop-label {
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .stop-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .mini-btn {
+            padding: 4px 9px;
+            border: 1px solid var(--border-strong);
+            border-radius: 5px;
+            outline: none;
+            background: transparent;
+            color: var(--text-soft);
+            font-size: 10px;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+        }
+
+        .mini-btn:hover:not(:disabled) {
+            border-color: var(--border-strong);
+            background: rgba(255, 255, 255, 0.025);
+            color: var(--text);
+        }
+
+        .mini-btn.add {
+            border-color: rgba(245, 197, 24, 0.28);
+            color: var(--accent);
+        }
+
+        .mini-btn.add:hover:not(:disabled) {
+            border-color: rgba(245, 197, 24, 0.56);
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .mini-btn.danger:hover:not(:disabled) {
+            border-color: rgba(255, 118, 107, 0.45);
+            color: var(--danger);
+        }
+
+        .mini-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .stop-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stop-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .field-label {
+            flex: 0 0 54px;
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .hex-input {
+            width: 94px;
+            height: 38px;
+            padding: 0 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            background: #0b0b10;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: border-color 0.18s ease;
+        }
+
+        .hex-input:focus { border-color: rgba(245, 197, 24, 0.55); }
+        .hex-input.invalid { border-color: rgba(255, 118, 107, 0.7); }
+
+        input[type='range'] {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            height: 4px;
+            margin: 0 1px;
+            border: none;
+            border-radius: 2px;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background: #292934;
+            cursor: pointer;
+        }
+
+        input[type='range']::-webkit-slider-thumb {
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--bg);
+            border-radius: 50%;
+            appearance: none;
+            -webkit-appearance: none;
+            background: var(--text);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+            cursor: grab;
+        }
+
+        input[type='range']::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--bg);
+            border-radius: 50%;
+            background: var(--text);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+            cursor: grab;
+        }
+
+        input[type='range']:disabled { opacity: 0.35; cursor: not-allowed; }
+        input[type='range']:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+
+        .range-output {
+            flex: 0 0 42px;
+            color: var(--text-soft);
+            font-size: 11px;
+            text-align: right;
+        }
+
+        /* ── Output ── */
+        .output-toolbar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .output-toolbar .field { width: 276px; max-width: 100%; }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            min-width: 84px;
+            height: 38px;
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            background: var(--surface-2);
+            color: var(--text-soft);
+            font-family: var(--font-ui);
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--border-strong);
+            background: var(--surface-3);
+            color: var(--text);
+        }
+
+        .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .btn-primary {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #15130a;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            border-color: #ffd73a;
+            background: #ffd73a;
+            color: #15130a;
+        }
+
+        #outputCode {
+            height: 230px;
+            min-height: 230px;
+            max-height: 380px;
+            color: #cfc9bb;
+            font-size: 11.5px;
+            line-height: 20px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            resize: vertical;
+        }
+
+        .note-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .note {
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .note-warning {
+            border-color: rgba(255, 190, 80, 0.24);
+            background: rgba(255, 190, 80, 0.05);
+            color: #e4c27d;
+        }
+
+        .help {
+            margin-top: 13px;
+            padding-top: 13px;
+            border-top: 1px solid var(--border);
+        }
+
+        .help summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            color: var(--text-muted);
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .help summary::-webkit-details-marker { display: none; }
+        .help summary::before { content: '＋'; color: var(--accent); font-size: 11px; }
+        .help[open] summary::before { content: '－'; }
+        .help summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+        .help-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 11px;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .help-body code {
+            padding: 1px 4px;
+            border-radius: 3px;
+            background: var(--surface-2);
+            color: var(--text-soft);
+            font-family: var(--font-ui);
+            font-size: 10px;
+        }
+
+        /* ── Footer, toast ── */
+        .footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 20px;
+            margin-top: 23px;
+            padding-top: 17px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 10px;
+            letter-spacing: 0.04em;
+            line-height: 1.7;
+        }
+
+        .footer a {
+            color: var(--text-soft);
+            text-decoration: underline;
+            text-decoration-color: var(--border-strong);
+            text-underline-offset: 3px;
+        }
+
+        .footer a:hover { color: var(--accent); }
+        .footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            z-index: 50;
+            padding: 10px 16px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background: #1d1d26;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+            color: var(--text);
+            font-size: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 14px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        .clipboard-helper {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        @media (max-width: 1020px) {
+            .workspace {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    'input'
+                    'palette'
+                    'preview'
+                    'output';
+            }
+        }
+
+        @media (max-width: 700px) {
+            .app {
+                width: calc(100% - 28px);
+                padding: 28px 0 34px;
+            }
+
+            .hero { margin-bottom: 26px; }
+            .hero-spectrum { display: none; }
+            .badge-row { margin-top: 16px; }
+            .card { padding: 16px; }
+            .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .preview-stage { height: 250px; padding: 21px 17px; }
+            .preview-text { font-size: clamp(1.35rem, 7vw, 2rem); }
+            .card-head { align-items: flex-start; }
+            .card h2 { font-size: 20px; }
+            .footer { margin-top: 19px; }
+        }
+
+        @media (max-width: 480px) {
+            .input-options { grid-template-columns: 1fr; }
+            .output-toolbar .field { width: 100%; }
+            .action-group { width: 100%; }
+            .action-group .btn { flex: 1; }
+            .meta { white-space: normal; text-align: right; }
+            .stop-field { flex-wrap: wrap; }
+            .field-label { flex-basis: 46px; }
+            .range-output { flex-basis: 38px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="hero">
+        <div class="hero-copy">
+            <div class="eyebrow">ColorCode / BBCode Gradient</div>
+            <h1>把文字，染成<br><em>一道彩虹</em></h1>
+            <p class="lede">
+                输入文字并添加任意多个色标，逐字生成多色渐变的 BBCode 或 HTML 颜色标签。
+                调好颜色后复制代码，粘贴到支持颜色的论坛、评论区或个人主页即可生效。
+            </p>
+            <div class="badge-row">
+                <span class="badge">多色色标</span>
+                <span class="badge">逐字渐变</span>
+                <span class="badge">RGB / HSV</span>
+                <span class="badge">离线单文件</span>
+            </div>
+        </div>
+        <div class="hero-spectrum" aria-hidden="true">
+            <div class="hero-spectrum-label"><span>STOPS</span><span>∞ COLORS</span></div>
+            <div class="hero-spectrum-bar"></div>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <section class="card card-input" aria-labelledby="inputTitle">
+            <div class="card-head">
+                <div class="card-title">
+                    <span class="step">01</span>
+                    <h2 id="inputTitle">输入文字</h2>
+                </div>
+                <span class="meta" id="textStats">0 字符 · 1 行</span>
+            </div>
+            <div class="field">
+                <label for="inputText">要染色的文字</label>
+                <textarea id="inputText" placeholder="在这里输入文字，支持多行……" spellcheck="false" aria-label="要染色的文字"></textarea>
+            </div>
+            <div class="input-options">
+                <label class="field" for="gradientMode">
+                    <span>渐变方向</span>
+                    <select id="gradientMode">
+                        <option value="line">每行独立横向</option>
+                        <option value="radial">中心扩散</option>
+                        <option value="block-h">整体横向</option>
+                        <option value="block-v">整体纵向</option>
+                        <option value="block-diagonal">整体斜向</option>
+                    </select>
+                </label>
+                <label class="field" for="colorSpace">
+                    <span>颜色插值</span>
+                    <select id="colorSpace">
+                        <option value="rgb">RGB · 平滑</option>
+                        <option value="hsv">HSV · 鲜艳</option>
+                    </select>
+                </label>
+            </div>
+            <p class="hint">
+                “每行独立横向”会让每一行重新从第一个颜色渐变到最后一个颜色；“中心扩散”则从整段文字的中心向四周取色。
+            </p>
+        </section>
+
+        <section class="card card-palette" aria-labelledby="paletteTitle">
+            <div class="card-head">
+                <div class="card-title">
+                    <span class="step">02</span>
+                    <h2 id="paletteTitle">渐变配色</h2>
+                </div>
+                <span class="meta" id="stopCount">7 个色标</span>
+            </div>
+
+            <div class="preset-grid" id="presetGrid" role="group" aria-label="配色预设"></div>
+
+            <div class="ramp-shell">
+                <div class="ramp" id="ramp" aria-hidden="true" title="点击渐变条添加色标"></div>
+                <div class="ramp-markers" id="rampMarkers"></div>
+            </div>
+
+            <div class="stop-editor">
+                <div class="stop-editor-head">
+                    <span class="stop-label" id="stopLabel">色标 2 / 7</span>
+                    <div class="stop-actions">
+                        <button class="mini-btn" id="reverseStops" type="button" aria-label="反向渐变" title="反转色标顺序与位置">⇄ 反向</button>
+                        <button class="mini-btn danger" id="removeStop" type="button">删除色标</button>
+                        <button class="mini-btn add" id="addStop" type="button">＋ 添加色标</button>
+                    </div>
+                </div>
+                <div class="stop-fields">
+                    <div class="stop-field">
+                        <span class="field-label">颜色</span>
+                        <input type="color" id="stopColor" value="#ff9500" aria-label="当前色标的颜色">
+                        <span class="field-label">HEX</span>
+                        <input class="hex-input" id="stopHex" type="text" value="#FF9500" maxlength="7" spellcheck="false" autocomplete="off" aria-label="当前色标的 HEX 色值">
+                    </div>
+                    <label class="stop-field" for="stopPosition">
+                        <span class="field-label">位置</span>
+                        <input type="range" id="stopPosition" min="0" max="100" step="1" value="0">
+                        <output class="range-output" id="stopPositionOut" for="stopPosition">0%</output>
+                    </label>
+                </div>
+            </div>
+
+            <p class="hint">
+                点击渐变条空白处可在该位置添加色标，拖动“位置”滑块可调整色标分布。两端色标固定在 0% 和 100%，最多 10 个色标。
+            </p>
+        </section>
+
+        <section class="card card-preview" aria-labelledby="previewTitle">
+            <div class="card-head">
+                <div class="card-title">
+                    <span class="step">03</span>
+                    <h2 id="previewTitle">实时预览</h2>
+                </div>
+                <label class="preview-control" for="previewBg">
+                    <span>预览底色</span>
+                    <input type="color" id="previewBg" value="#fbf2db" aria-label="预览底色">
+                </label>
+            </div>
+            <div class="preview-stage" id="previewStage">
+                <div class="preview-text" id="previewText"></div>
+            </div>
+            <div class="preview-footer">
+                <span>字体仅用于预览，不会写入生成的代码。</span>
+                <span>切换底色可检查不同背景下的可读性。</span>
+            </div>
+        </section>
+
+        <section class="card card-output" aria-labelledby="outputTitle">
+            <div class="card-head">
+                <div class="card-title">
+                    <span class="step">04</span>
+                    <h2 id="outputTitle">生成代码</h2>
+                </div>
+                <span class="meta" id="outputStats">等待输入</span>
+            </div>
+            <div class="output-toolbar">
+                <label class="field" for="outputFormat">
+                    <span>输出格式</span>
+                    <select id="outputFormat">
+                        <option value="bbcode">BBCode · [color=#RRGGBB]</option>
+                        <option value="html">HTML · &lt;color=#RRGGBB&gt;</option>
+                    </select>
+                </label>
+                <div class="action-group">
+                    <button class="btn btn-primary" id="copyBtn" type="button">复制代码</button>
+                    <button class="btn" id="downloadBtn" type="button">下载 .txt</button>
+                </div>
+            </div>
+            <textarea id="outputCode" readonly rows="10" spellcheck="false" aria-label="生成的代码"></textarea>
+            <div class="note-list" id="warnings" aria-live="polite"></div>
+            <details class="help">
+                <summary>使用说明</summary>
+                <div class="help-body">
+                    <p>把 BBCode 代码粘贴到支持 <code>[color=#RRGGBB]…[/color]</code> 的论坛、评论区或个人主页后生效；如果平台不支持该标签，代码会原样显示。</p>
+                    <p>每个字符会按照它在文本中的位置取色，相邻且颜色相同的字符合并成一个颜色标签，以减少代码长度。</p>
+                    <p>换行不放进颜色标签内部。输入中若包含 <code>[</code> 或 <code>]</code>，会被当作普通文字逐字染色，可能拆坏原有 BBCode，建议先移除已有标签。</p>
+                    <p>HTML 模式会把输入中的 <code>&amp;</code>、<code>&lt;</code>、<code>&gt;</code> 转义为实体，避免破坏标签结构。</p>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>JWToolKits · BBCode Gradient Generator</span>
+        <span>参考 <a href="https://github.com/Exsper/colorcode" target="_blank" rel="noreferrer noopener">Exsper/colorcode</a> · 零构建 · 无外部依赖</span>
+    </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="gradient-core">
+(function (root) {
+    'use strict';
+
+    const MIN_STOPS = 2;
+    const MAX_STOPS = 10;
+
+    function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+    }
+
+    function normalizeHex(value) {
+        if (typeof value !== 'string') return null;
+        let raw = value.trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{3}$/.test(raw)) {
+            raw = raw.split('').map((char) => char + char).join('');
+        }
+        if (!/^[0-9a-fA-F]{6}$/.test(raw)) return null;
+        return '#' + raw.toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+        const normalized = normalizeHex(hex);
+        if (!normalized) throw new TypeError('无效的 HEX 颜色: ' + hex);
+        return [
+            parseInt(normalized.slice(1, 3), 16),
+            parseInt(normalized.slice(3, 5), 16),
+            parseInt(normalized.slice(5, 7), 16)
+        ];
+    }
+
+    function channelToHex(channel) {
+        return clamp(Math.round(channel), 0, 255).toString(16).padStart(2, '0').toUpperCase();
+    }
+
+    function rgbToHex(rgb) {
+        return '#' + channelToHex(rgb[0]) + channelToHex(rgb[1]) + channelToHex(rgb[2]);
+    }
+
+    function rgbToHsv(rgb) {
+        const r = clamp(rgb[0], 0, 255) / 255;
+        const g = clamp(rgb[1], 0, 255) / 255;
+        const b = clamp(rgb[2], 0, 255) / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const delta = max - min;
+        let hue = 0;
+        if (delta !== 0) {
+            if (max === r) hue = ((g - b) / delta) % 6;
+            else if (max === g) hue = (b - r) / delta + 2;
+            else hue = (r - g) / delta + 4;
+            hue *= 60;
+            if (hue < 0) hue += 360;
+        }
+        const saturation = max === 0 ? 0 : delta / max;
+        return [hue, saturation, max];
+    }
+
+    function hsvToRgb(hsv) {
+        const hue = ((hsv[0] % 360) + 360) % 360;
+        const saturation = clamp(hsv[1], 0, 1);
+        const value = clamp(hsv[2], 0, 1);
+        const chroma = value * saturation;
+        const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
+        const m = value - chroma;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        if (hue < 60) {
+            r = chroma; g = x;
+        } else if (hue < 120) {
+            r = x; g = chroma;
+        } else if (hue < 180) {
+            g = chroma; b = x;
+        } else if (hue < 240) {
+            g = x; b = chroma;
+        } else if (hue < 300) {
+            r = x; b = chroma;
+        } else {
+            r = chroma; b = x;
+        }
+        return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+    }
+
+    function sanitizeStop(stop, index) {
+        const source = stop && typeof stop === 'object' ? stop : {};
+        const color = normalizeHex(source.color) || '#000000';
+        let position = Number(source.pos);
+        if (!Number.isFinite(position)) position = 0.5;
+        return {
+            id: source.id !== undefined ? source.id : index,
+            color,
+            pos: clamp(position, 0, 1)
+        };
+    }
+
+    function sortStops(stops) {
+        return (Array.isArray(stops) ? stops : [])
+            .map(sanitizeStop)
+            .sort((a, b) => a.pos - b.pos || a.id - b.id);
+    }
+
+    function reverseStops(stops) {
+        return sortStops(stops)
+            .map((stop) => ({
+                id: stop.id,
+                color: stop.color,
+                pos: 1 - stop.pos
+            }))
+            .sort((a, b) => a.pos - b.pos || a.id - b.id);
+    }
+
+    function linearChannel(start, end, ratio) {
+        return start + (end - start) * ratio;
+    }
+
+    function sampleGradient(stops, ratio, colorSpace) {
+        const sorted = sortStops(stops);
+        if (sorted.length === 0) return '#000000';
+        const numericRatio = Number(ratio);
+        const t = clamp(Number.isFinite(numericRatio) ? numericRatio : 0, 0, 1);
+
+        if (t <= sorted[0].pos) return sorted[0].color;
+        const last = sorted[sorted.length - 1];
+        if (t >= last.pos) return last.color;
+
+        let left = sorted[0];
+        let right = last;
+        for (let index = 1; index < sorted.length; index += 1) {
+            if (t <= sorted[index].pos) {
+                left = sorted[index - 1];
+                right = sorted[index];
+                break;
+            }
+        }
+
+        const span = right.pos - left.pos;
+        const local = span <= 0 ? 0 : (t - left.pos) / span;
+        if (local <= 0) return left.color;
+        if (local >= 1) return right.color;
+
+        const start = hexToRgb(left.color);
+        const end = hexToRgb(right.color);
+        if (colorSpace === 'hsv') {
+            const startHsv = rgbToHsv(start);
+            const endHsv = rgbToHsv(end);
+            let hueDelta = endHsv[0] - startHsv[0];
+            if (hueDelta > 180) hueDelta -= 360;
+            if (hueDelta < -180) hueDelta += 360;
+            const hue = (startHsv[0] + hueDelta * local + 360) % 360;
+            return rgbToHex(hsvToRgb([
+                hue,
+                linearChannel(startHsv[1], endHsv[1], local),
+                linearChannel(startHsv[2], endHsv[2], local)
+            ]));
+        }
+        return rgbToHex([
+            linearChannel(start[0], end[0], local),
+            linearChannel(start[1], end[1], local),
+            linearChannel(start[2], end[2], local)
+        ]);
+    }
+
+    function buildCssGradient(stops) {
+        const sorted = sortStops(stops);
+        if (sorted.length === 0) return 'linear-gradient(90deg, #000000 0%, #000000 100%)';
+        const parts = sorted.map((stop) => {
+            const percent = Number((stop.pos * 100).toFixed(2));
+            return stop.color + ' ' + percent + '%';
+        });
+        return 'linear-gradient(90deg, ' + parts.join(', ') + ')';
+    }
+
+    function escapeHtmlText(text) {
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function wrapColor(format, color, text) {
+        if (format === 'html') return '<color=' + color + '>' + text + '</color>';
+        return '[color=' + color + ']' + text + '[/color]';
+    }
+
+    function buildCode(lines, options) {
+        const opts = options || {};
+        const format = opts.format === 'html' ? 'html' : 'bbcode';
+        const clean = format === 'html' ? escapeHtmlText : (text) => text;
+        const safeLines = Array.isArray(lines) ? lines : [];
+        const chunks = [];
+
+        safeLines.forEach((line, lineIndex) => {
+            if (lineIndex > 0) chunks.push('\n');
+            if (!Array.isArray(line) || line.length === 0) return;
+
+            const hasVisible = line.some((item) => item && /\S/.test(String(item.text || '')));
+            if (!hasVisible) {
+                chunks.push(line.map((item) => clean(String((item && item.text) || ''))).join(''));
+                return;
+            }
+
+            let runColor = null;
+            let runText = '';
+            const flush = () => {
+                if (runText === '') return;
+                chunks.push(wrapColor(format, runColor || '#000000', clean(runText)));
+                runText = '';
+                runColor = null;
+            };
+
+            line.forEach((item) => {
+                if (!item || typeof item.text !== 'string' || item.text === '') return;
+                const color = normalizeHex(item.color) || '#000000';
+                if (runColor === null) {
+                    runColor = color;
+                    runText = item.text;
+                } else if (runColor === color) {
+                    runText += item.text;
+                } else {
+                    flush();
+                    runColor = color;
+                    runText = item.text;
+                }
+            });
+            flush();
+        });
+
+        return chunks.join('');
+    }
+
+    root.BBCodeGradient = Object.freeze({
+        MIN_STOPS,
+        MAX_STOPS,
+        normalizeHex,
+        hexToRgb,
+        rgbToHex,
+        rgbToHsv,
+        hsvToRgb,
+        sortStops,
+        reverseStops,
+        sampleGradient,
+        buildCssGradient,
+        buildCode
+    });
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+(function () {
+    'use strict';
+
+    const core = window.BBCodeGradient;
+    const MAX_STOPS = core.MAX_STOPS;
+    const DEFAULT_TEXT = '把文字染成一道彩虹\nJWToolKits · BBCode Gradient';
+    const DEFAULT_PREVIEW_BG = '#FBF2DB';
+    const DEFAULT_PRESET = 'rainbow';
+
+    const PRESETS = [
+        {
+            id: 'rainbow',
+            name: '彩虹',
+            colors: ['#FF3B30', '#FF9500', '#FFCC00', '#34C759', '#00C7BE', '#007AFF', '#AF52DE']
+        },
+        {
+            id: 'sunset',
+            name: '日落',
+            colors: ['#FFD319', '#FF901F', '#FF2975', '#D93BFF', '#8B5CF6']
+        },
+        {
+            id: 'ocean',
+            name: '海洋',
+            colors: ['#7FDBFF', '#39C6FF', '#1E90FF', '#4F7CFF', '#6A5CFF']
+        },
+        {
+            id: 'aurora',
+            name: '极光',
+            colors: ['#5CFF9D', '#60EFFF', '#8B7BFF', '#FF7AD9']
+        },
+        {
+            id: 'neon',
+            name: '霓虹',
+            colors: ['#00F5D4', '#00BBF9', '#9B5DE5', '#F15BB5', '#FEE440']
+        },
+        {
+            id: 'ember',
+            name: '火焰',
+            colors: ['#FF4D2E', '#FF8A00', '#FFD600', '#FFF4B0']
+        },
+        {
+            id: 'dusk',
+            name: '晚霞',
+            colors: ['#FF5F6D', '#FFC371', '#7B2FF7']
+        },
+        {
+            id: 'mint',
+            name: '薄荷',
+            colors: ['#00E5A0', '#00C6FF', '#6A5CFF']
+        },
+        {
+            id: 'galaxy',
+            name: '星河',
+            colors: ['#FF3CAC', '#9B5DE5', '#3A7BFF']
+        },
+        {
+            id: 'berry',
+            name: '草莓',
+            colors: ['#FF2D55', '#AF52DE']
+        },
+        {
+            id: 'sky',
+            name: '晴空',
+            colors: ['#00C6FF', '#007AFF']
+        },
+        {
+            id: 'violet',
+            name: '紫电',
+            colors: ['#C026D3', '#4F46E5']
+        }
+    ];
+
+    const state = {
+        stops: [],
+        selectedStopId: null,
+        gradientMode: 'line',
+        colorSpace: 'rgb',
+        outputFormat: 'bbcode',
+        previewBg: DEFAULT_PREVIEW_BG
+    };
+
+    const dom = {
+        inputText: document.getElementById('inputText'),
+        textStats: document.getElementById('textStats'),
+        gradientMode: document.getElementById('gradientMode'),
+        colorSpace: document.getElementById('colorSpace'),
+        previewStage: document.getElementById('previewStage'),
+        previewText: document.getElementById('previewText'),
+        previewBg: document.getElementById('previewBg'),
+        presetGrid: document.getElementById('presetGrid'),
+        ramp: document.getElementById('ramp'),
+        rampMarkers: document.getElementById('rampMarkers'),
+        stopCount: document.getElementById('stopCount'),
+        stopLabel: document.getElementById('stopLabel'),
+        reverseStops: document.getElementById('reverseStops'),
+        removeStop: document.getElementById('removeStop'),
+        addStop: document.getElementById('addStop'),
+        stopColor: document.getElementById('stopColor'),
+        stopHex: document.getElementById('stopHex'),
+        stopPosition: document.getElementById('stopPosition'),
+        stopPositionOut: document.getElementById('stopPositionOut'),
+        outputFormat: document.getElementById('outputFormat'),
+        outputCode: document.getElementById('outputCode'),
+        outputStats: document.getElementById('outputStats'),
+        warnings: document.getElementById('warnings'),
+        copyBtn: document.getElementById('copyBtn'),
+        downloadBtn: document.getElementById('downloadBtn'),
+        toast: document.getElementById('toast')
+    };
+
+    let nextStopId = 1;
+    let previewLines = [];
+    let resizeFrame = 0;
+    let toastTimer = 0;
+    let segmenter = null;
+
+    try {
+        if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+            segmenter = new Intl.Segmenter('zh', { granularity: 'grapheme' });
+        }
+    } catch (error) {
+        segmenter = null;
+    }
+
+    function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+    }
+
+    function clampStopPosition(position) {
+        return clamp(Number(position), 0.01, 0.99);
+    }
+
+    function splitGraphemes(text) {
+        if (segmenter) {
+            const pieces = [];
+            for (const item of segmenter.segment(text)) pieces.push(item.segment);
+            return pieces;
+        }
+        return Array.from(text);
+    }
+
+    function isWhitespace(text) {
+        return /^\s+$/u.test(text);
+    }
+
+    function sortCurrentStops() {
+        state.stops.sort((left, right) => left.pos - right.pos || left.id - right.id);
+        return state.stops;
+    }
+
+    function sortedStops() {
+        return state.stops.slice().sort((left, right) => left.pos - right.pos || left.id - right.id);
+    }
+
+    function getSelectedStop() {
+        return state.stops.find((stop) => stop.id === state.selectedStopId) || null;
+    }
+
+    function isEndpoint(stop) {
+        const sorted = sortedStops();
+        return sorted.length > 0 && (sorted[0].id === stop.id || sorted[sorted.length - 1].id === stop.id);
+    }
+
+    function createStops(colors) {
+        const total = colors.length;
+        return colors.map((color, index) => ({
+            id: nextStopId++,
+            color: core.normalizeHex(color),
+            pos: total <= 1 ? 0 : index / (total - 1)
+        }));
+    }
+
+    function showToast(message) {
+        dom.toast.textContent = message;
+        dom.toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+            dom.toast.classList.remove('show');
+        }, 2200);
+    }
+
+    function applyPreviewBackground(color) {
+        const normalized = core.normalizeHex(color);
+        if (!normalized) return;
+        state.previewBg = normalized;
+        dom.previewStage.style.backgroundColor = normalized;
+
+        const [red, green, blue] = core.hexToRgb(normalized);
+        const luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+        dom.previewStage.style.setProperty(
+            '--preview-placeholder',
+            luminance > 0.62 ? '#776f63' : '#9a9489'
+        );
+    }
+
+    /* ── Presets ── */
+    function usePreset(preset) {
+        state.stops = createStops(preset.colors);
+        const editable = sortedStops().find((stop) => stop.pos > 0 && stop.pos < 1);
+        state.selectedStopId = (editable || sortedStops()[0]).id;
+        renderPalette();
+        applyPreviewColors();
+    }
+
+    function activePresetId() {
+        const sorted = sortedStops();
+        const match = PRESETS.find((preset) => {
+            if (sorted.length !== preset.colors.length) return false;
+            return sorted.every((stop, index) => {
+                const targetColor = core.normalizeHex(preset.colors[index]);
+                const targetPosition = preset.colors.length <= 1 ? 0 : index / (preset.colors.length - 1);
+                return stop.color === targetColor && Math.abs(stop.pos - targetPosition) < 1e-6;
+            });
+        });
+        return match ? match.id : null;
+    }
+
+    function renderPresetButtons() {
+        const fragment = document.createDocumentFragment();
+        PRESETS.forEach((preset) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'preset';
+            button.dataset.preset = preset.id;
+            button.setAttribute('aria-pressed', 'false');
+            button.setAttribute('aria-label', preset.name + '，' + preset.colors.length + ' 色配色');
+            button.title = preset.name + '：' + preset.colors.join(' → ');
+
+            const bar = document.createElement('span');
+            bar.className = 'preset-bar';
+            bar.style.background = core.buildCssGradient(preset.colors.map((color, index) => ({
+                color,
+                pos: preset.colors.length <= 1 ? 0 : index / (preset.colors.length - 1)
+            })));
+
+            const meta = document.createElement('span');
+            meta.className = 'preset-meta';
+
+            const name = document.createElement('span');
+            name.className = 'preset-name';
+            name.textContent = preset.name;
+
+            const count = document.createElement('span');
+            count.className = 'preset-count';
+            count.textContent = preset.colors.length + ' 色';
+
+            meta.append(name, count);
+            button.append(bar, meta);
+            fragment.append(button);
+        });
+        dom.presetGrid.replaceChildren(fragment);
+    }
+
+    function refreshPresetSelection() {
+        const activeId = activePresetId();
+        dom.presetGrid.querySelectorAll('button[data-preset]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.preset === activeId));
+        });
+    }
+
+    /* ── Palette / stops ── */
+    function renderRamp() {
+        const sorted = sortedStops();
+        dom.ramp.style.background = core.buildCssGradient(sorted);
+        const fragment = document.createDocumentFragment();
+
+        sorted.forEach((stop, index) => {
+            const marker = document.createElement('button');
+            marker.type = 'button';
+            marker.className = 'stop-marker';
+            marker.dataset.stopId = String(stop.id);
+            marker.style.left = (stop.pos * 100).toFixed(2) + '%';
+            marker.style.setProperty('--stop-color', stop.color);
+            marker.setAttribute('aria-pressed', String(stop.id === state.selectedStopId));
+            marker.setAttribute('aria-label', '色标 ' + (index + 1) + '，颜色 ' + stop.color + '，位置 ' + Math.round(stop.pos * 100) + '%');
+            marker.title = '选择色标 ' + (index + 1);
+            fragment.append(marker);
+        });
+        dom.rampMarkers.replaceChildren(fragment);
+    }
+
+    function renderStopEditor() {
+        const stop = getSelectedStop();
+        if (!stop) return;
+        const sorted = sortedStops();
+        const index = sorted.findIndex((item) => item.id === stop.id);
+        const endpoint = index === 0 || index === sorted.length - 1;
+        const percent = Math.round(stop.pos * 100);
+
+        dom.stopLabel.textContent = '色标 ' + (index + 1) + ' / ' + sorted.length;
+        dom.removeStop.disabled = sorted.length <= core.MIN_STOPS || endpoint;
+        dom.addStop.disabled = sorted.length >= MAX_STOPS;
+        dom.stopColor.value = stop.color.toLowerCase();
+        dom.stopHex.value = stop.color;
+        dom.stopHex.classList.remove('invalid');
+        dom.stopPosition.value = String(percent);
+        dom.stopPosition.disabled = endpoint;
+        dom.stopPosition.title = endpoint ? '两端色标位置固定' : '拖动调整色标位置';
+        dom.stopPositionOut.textContent = percent + '%';
+    }
+
+    function renderPalette() {
+        sortCurrentStops();
+        dom.stopCount.textContent = state.stops.length + ' 个色标';
+        renderRamp();
+        renderStopEditor();
+        refreshPresetSelection();
+    }
+
+    function selectStop(stopId) {
+        if (state.selectedStopId === stopId) return;
+        if (!state.stops.some((stop) => stop.id === stopId)) return;
+        state.selectedStopId = stopId;
+        renderRamp();
+        renderStopEditor();
+    }
+
+    function applySelectedColor(color, source) {
+        const stop = getSelectedStop();
+        if (!stop || !color) return;
+        stop.color = color;
+        dom.stopColor.value = color.toLowerCase();
+        if (source !== 'hex') dom.stopHex.value = color;
+        dom.stopHex.classList.remove('invalid');
+        renderRamp();
+        refreshPresetSelection();
+        applyPreviewColors();
+    }
+
+    function addStopAt(position) {
+        if (state.stops.length >= MAX_STOPS) {
+            showToast('最多只能添加 ' + MAX_STOPS + ' 个色标');
+            return;
+        }
+        const pos = clampStopPosition(position);
+        const stop = {
+            id: nextStopId++,
+            color: core.sampleGradient(state.stops, pos, state.colorSpace),
+            pos
+        };
+        state.stops.push(stop);
+        sortCurrentStops();
+        state.selectedStopId = stop.id;
+        renderPalette();
+        applyPreviewColors();
+    }
+
+    function findNearestStop(position) {
+        let nearest = null;
+        let distance = Infinity;
+        state.stops.forEach((stop) => {
+            const current = Math.abs(stop.pos - position);
+            if (current < distance) {
+                nearest = stop;
+                distance = current;
+            }
+        });
+        return { stop: nearest, distance };
+    }
+
+    function largestGapMidpoint() {
+        const sorted = sortedStops();
+        let bestGap = -1;
+        let bestPosition = 0.5;
+        for (let index = 0; index < sorted.length - 1; index += 1) {
+            const gap = sorted[index + 1].pos - sorted[index].pos;
+            if (gap > bestGap) {
+                bestGap = gap;
+                bestPosition = (sorted[index].pos + sorted[index + 1].pos) / 2;
+            }
+        }
+        return clampStopPosition(bestPosition);
+    }
+
+    function removeSelectedStop() {
+        const stop = getSelectedStop();
+        if (!stop || isEndpoint(stop) || state.stops.length <= core.MIN_STOPS) return;
+        const sorted = sortedStops();
+        const index = sorted.findIndex((item) => item.id === stop.id);
+        const neighbor = sorted[index - 1] || sorted[index + 1];
+        state.stops = state.stops.filter((item) => item.id !== stop.id);
+        state.selectedStopId = neighbor ? neighbor.id : state.stops[0].id;
+        renderPalette();
+        applyPreviewColors();
+    }
+
+    function reverseGradient() {
+        state.stops = core.reverseStops(state.stops);
+        renderPalette();
+        applyPreviewColors();
+    }
+
+    /* ── Preview / output ── */
+    function updateTextStats(raw) {
+        const lines = raw.split('\n');
+        let charCount = 0;
+        lines.forEach((line) => {
+            charCount += splitGraphemes(line).length;
+        });
+        dom.textStats.textContent = charCount + ' 字符 · ' + lines.length + ' 行';
+    }
+
+    function measurePreview() {
+        previewLines.forEach((line) => {
+            line.chars.forEach((char) => {
+                const rect = char.el.getBoundingClientRect();
+                char.x = rect.left + rect.width / 2;
+                char.y = rect.top + rect.height / 2;
+            });
+        });
+    }
+
+    function rebuildPreview() {
+        const raw = dom.inputText.value.replace(/\r\n?/g, '\n');
+        const lines = raw.split('\n');
+        dom.previewText.replaceChildren();
+        previewLines = [];
+
+        if (raw.length === 0) {
+            const placeholder = document.createElement('p');
+            placeholder.className = 'preview-placeholder';
+            placeholder.textContent = '在左侧输入文字，这里会实时显示渐变效果。';
+            dom.previewText.append(placeholder);
+            updateTextStats(raw);
+            updateOutput();
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        lines.forEach((lineText) => {
+            const lineEl = document.createElement('div');
+            lineEl.className = 'preview-line';
+            const chars = [];
+            splitGraphemes(lineText).forEach((text) => {
+                const span = document.createElement('span');
+                span.className = 'preview-char';
+                span.textContent = text;
+                lineEl.append(span);
+                chars.push({
+                    text,
+                    el: span,
+                    x: 0,
+                    y: 0,
+                    ratio: 0.5,
+                    color: '#000000',
+                    visible: !isWhitespace(text)
+                });
+            });
+            fragment.append(lineEl);
+            previewLines.push({ el: lineEl, chars });
+        });
+
+        dom.previewText.append(fragment);
+        measurePreview();
+        applyPreviewColors();
+        updateTextStats(raw);
+    }
+
+    function applyPreviewColors() {
+        if (previewLines.length === 0) {
+            updateOutput();
+            return;
+        }
+
+        if (state.gradientMode === 'line') {
+            previewLines.forEach((line) => {
+                const visible = line.chars.filter((char) => char.visible);
+                if (visible.length === 0) {
+                    line.chars.forEach((char) => { char.ratio = 0.5; });
+                    return;
+                }
+                let minX = Infinity;
+                let maxX = -Infinity;
+                visible.forEach((char) => {
+                    if (char.x < minX) minX = char.x;
+                    if (char.x > maxX) maxX = char.x;
+                });
+                const range = maxX - minX;
+                line.chars.forEach((char) => {
+                    char.ratio = range <= 0.001 ? 0.5 : clamp((char.x - minX) / range, 0, 1);
+                });
+            });
+        } else {
+            const allVisible = [];
+            previewLines.forEach((line) => {
+                line.chars.forEach((char) => {
+                    if (char.visible) allVisible.push(char);
+                });
+            });
+
+            if (allVisible.length === 0) {
+                previewLines.forEach((line) => {
+                    line.chars.forEach((char) => { char.ratio = 0.5; });
+                });
+            } else {
+                let minX = Infinity;
+                let maxX = -Infinity;
+                let minY = Infinity;
+                let maxY = -Infinity;
+                allVisible.forEach((char) => {
+                    if (char.x < minX) minX = char.x;
+                    if (char.x > maxX) maxX = char.x;
+                    if (char.y < minY) minY = char.y;
+                    if (char.y > maxY) maxY = char.y;
+                });
+                const rangeX = maxX - minX;
+                const rangeY = maxY - minY;
+                const centerX = (minX + maxX) / 2;
+                const centerY = (minY + maxY) / 2;
+                let maxDistance = 0;
+
+                if (state.gradientMode === 'radial') {
+                    allVisible.forEach((char) => {
+                        const distance = Math.hypot(char.x - centerX, char.y - centerY);
+                        if (distance > maxDistance) maxDistance = distance;
+                    });
+                }
+
+                previewLines.forEach((line) => {
+                    line.chars.forEach((char) => {
+                        if (state.gradientMode === 'radial') {
+                            const distance = Math.hypot(char.x - centerX, char.y - centerY);
+                            char.ratio = maxDistance <= 0.001 ? 0.5 : clamp(distance / maxDistance, 0, 1);
+                            return;
+                        }
+                        let numerator = 0;
+                        let denominator = 0;
+                        if (state.gradientMode === 'block-h') {
+                            numerator = char.x - minX;
+                            denominator = rangeX;
+                        } else if (state.gradientMode === 'block-v') {
+                            numerator = char.y - minY;
+                            denominator = rangeY;
+                        } else {
+                            numerator = (char.x - minX) + (char.y - minY);
+                            denominator = rangeX + rangeY;
+                        }
+                        char.ratio = denominator <= 0.001 ? 0.5 : clamp(numerator / denominator, 0, 1);
+                    });
+                });
+            }
+        }
+
+        previewLines.forEach((line) => {
+            line.chars.forEach((char) => {
+                char.color = core.sampleGradient(state.stops, char.ratio, state.colorSpace);
+                char.el.style.color = char.color;
+            });
+        });
+        updateOutput();
+    }
+
+    function renderWarnings(charCount) {
+        const notes = [];
+        const raw = dom.inputText.value;
+        if (state.outputFormat === 'bbcode' && /[\[\]]/.test(raw)) {
+            notes.push({
+                kind: 'warning',
+                text: '输入包含 [ 或 ]，它们会被按纯文本逐字染色，可能拆坏原有 BBCode 标签。建议先移除已有标签。'
+            });
+        }
+        if (state.outputFormat === 'html' && /[<>&]/.test(raw)) {
+            notes.push({
+                kind: 'info',
+                text: 'HTML 模式会把输入中的 &、<、> 转义为实体，以保证标签结构完整。'
+            });
+        }
+        if (charCount > 20000) {
+            notes.push({
+                kind: 'info',
+                text: '代码较长（' + charCount + ' 字符），请留意目标论坛的帖子长度限制。'
+            });
+        }
+        dom.warnings.replaceChildren(...notes.map((note) => {
+            const item = document.createElement('p');
+            item.className = 'note note-' + note.kind;
+            item.textContent = note.text;
+            return item;
+        }));
+    }
+
+    function updateOutput() {
+        const lines = previewLines.map((line) => line.chars.map((char) => ({
+            text: char.text,
+            color: char.color
+        })));
+        const code = core.buildCode(lines, { format: state.outputFormat });
+        dom.outputCode.value = code;
+
+        const hasCode = code.length > 0;
+        dom.copyBtn.disabled = !hasCode;
+        dom.downloadBtn.disabled = !hasCode;
+
+        const tagPattern = state.outputFormat === 'html'
+            ? /<color=#[0-9A-F]{6}>/g
+            : /\[color=#[0-9A-F]{6}\]/g;
+        const tagCount = (code.match(tagPattern) || []).length;
+        const charCount = Array.from(code).length;
+        dom.outputStats.textContent = hasCode
+            ? tagCount + ' 个颜色标签 · ' + charCount + ' 字符'
+            : '等待输入';
+        renderWarnings(charCount);
+    }
+
+    /* ── Clipboard / download ── */
+    async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (error) {
+                /* fall through to the legacy path */
+            }
+        }
+
+        const helper = document.createElement('textarea');
+        helper.className = 'clipboard-helper';
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        document.body.append(helper);
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (error) {
+            copied = false;
+        }
+        helper.remove();
+        return copied;
+    }
+
+    /* ── Events ── */
+    function bindEvents() {
+        dom.inputText.addEventListener('input', rebuildPreview);
+
+        dom.gradientMode.addEventListener('change', () => {
+            state.gradientMode = dom.gradientMode.value;
+            applyPreviewColors();
+        });
+
+        dom.colorSpace.addEventListener('change', () => {
+            state.colorSpace = dom.colorSpace.value === 'hsv' ? 'hsv' : 'rgb';
+            applyPreviewColors();
+        });
+
+        dom.previewBg.addEventListener('input', () => {
+            applyPreviewBackground(dom.previewBg.value);
+        });
+
+        dom.presetGrid.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-preset]');
+            if (!button) return;
+            const preset = PRESETS.find((item) => item.id === button.dataset.preset);
+            if (preset) usePreset(preset);
+        });
+
+        dom.rampMarkers.addEventListener('click', (event) => {
+            const marker = event.target.closest('button[data-stop-id]');
+            if (!marker) return;
+            selectStop(Number(marker.dataset.stopId));
+        });
+
+        dom.ramp.addEventListener('click', (event) => {
+            const rect = dom.ramp.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            const position = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+            const nearest = findNearestStop(position);
+            if (nearest.stop && nearest.distance <= 0.03) {
+                selectStop(nearest.stop.id);
+                return;
+            }
+            addStopAt(position);
+        });
+
+        dom.addStop.addEventListener('click', () => {
+            if (state.stops.length >= MAX_STOPS) return;
+            addStopAt(largestGapMidpoint());
+        });
+
+        dom.reverseStops.addEventListener('click', reverseGradient);
+        dom.removeStop.addEventListener('click', removeSelectedStop);
+
+        dom.stopColor.addEventListener('input', () => {
+            applySelectedColor(core.normalizeHex(dom.stopColor.value), 'color');
+        });
+
+        dom.stopHex.addEventListener('input', () => {
+            const color = core.normalizeHex(dom.stopHex.value);
+            if (!color) {
+                dom.stopHex.classList.add('invalid');
+                return;
+            }
+            dom.stopHex.classList.remove('invalid');
+            applySelectedColor(color, 'hex');
+        });
+
+        dom.stopHex.addEventListener('blur', () => {
+            dom.stopHex.classList.remove('invalid');
+            const stop = getSelectedStop();
+            if (stop) dom.stopHex.value = stop.color;
+        });
+
+        dom.stopHex.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                dom.stopHex.blur();
+            }
+        });
+
+        dom.stopPosition.addEventListener('input', () => {
+            const stop = getSelectedStop();
+            if (!stop || isEndpoint(stop)) return;
+            const percent = clamp(Number(dom.stopPosition.value), 1, 99);
+            stop.pos = percent / 100;
+            dom.stopPosition.value = String(percent);
+            sortCurrentStops();
+            const index = sortedStops().findIndex((item) => item.id === stop.id);
+            dom.stopLabel.textContent = '色标 ' + (index + 1) + ' / ' + state.stops.length;
+            dom.stopPositionOut.textContent = percent + '%';
+            renderRamp();
+            refreshPresetSelection();
+            applyPreviewColors();
+        });
+
+        dom.outputFormat.addEventListener('change', () => {
+            state.outputFormat = dom.outputFormat.value === 'html' ? 'html' : 'bbcode';
+            updateOutput();
+        });
+
+        dom.copyBtn.addEventListener('click', async () => {
+            if (!dom.outputCode.value) return;
+            const copied = await copyText(dom.outputCode.value);
+            dom.copyBtn.textContent = copied ? '已复制' : '复制失败';
+            showToast(copied ? '代码已复制到剪贴板' : '复制失败，请手动选择代码复制');
+            window.setTimeout(() => {
+                dom.copyBtn.textContent = '复制代码';
+            }, 1800);
+        });
+
+        dom.downloadBtn.addEventListener('click', () => {
+            if (!dom.outputCode.value) return;
+            const blob = new Blob([dom.outputCode.value], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = state.outputFormat === 'html' ? 'html-color-gradient.txt' : 'bbcode-gradient.txt';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 0);
+        });
+
+        window.addEventListener('resize', () => {
+            if (previewLines.length === 0) return;
+            window.cancelAnimationFrame(resizeFrame);
+            resizeFrame = window.requestAnimationFrame(() => {
+                measurePreview();
+                applyPreviewColors();
+            });
+        });
+    }
+
+    function init() {
+        dom.inputText.value = DEFAULT_TEXT;
+        dom.gradientMode.value = state.gradientMode;
+        dom.colorSpace.value = state.colorSpace;
+        dom.outputFormat.value = state.outputFormat;
+        dom.previewBg.value = state.previewBg.toLowerCase();
+        applyPreviewBackground(state.previewBg);
+
+        renderPresetButtons();
+        const preset = PRESETS.find((item) => item.id === DEFAULT_PRESET) || PRESETS[0];
+        state.stops = createStops(preset.colors);
+        const editable = sortedStops().find((stop) => stop.pos > 0 && stop.pos < 1);
+        state.selectedStopId = (editable || sortedStops()[0]).id;
+        renderPalette();
+        bindEvents();
+        rebuildPreview();
+    }
+
+    init();
+})();
+</script>
+</body>
+</html>
