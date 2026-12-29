@@ -1,0 +1,22 @@
+{
+  "name": "audio-speed",
+  "private": true,
+  "version": "0.1.0",
+  "description": "音频倍速工具：Vue 3 前端 + Rust(Tauri 2) 后端，调用本机 ffmpeg 调整歌曲速度",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@vitejs/plugin-vue": "^5",
+    "vite": "^6",
+    "vue": "^3.5"
+  }
+}
