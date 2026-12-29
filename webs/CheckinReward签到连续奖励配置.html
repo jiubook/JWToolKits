@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CheckinReward — 签到连续奖励配置器</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='12' height='12' rx='2' fill='%23b18cff'/%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #08080b;
@@ -23,12 +20,13 @@
             --text-dim: #3a3832;
             --radius: 10px;
             --radius-sm: 6px;
+            --font-ui: 'MiSans', 'MiSans VF', system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'vivo Sans', 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Roboto', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-family: var(--font-ui);
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
@@ -58,7 +56,7 @@
         }
 
         header h1 {
-            font-family: 'Instrument Serif', serif;
+            font-family: var(--font-ui);
             font-size: 26px;
             font-weight: 400;
             color: var(--accent);
@@ -764,6 +762,7 @@
     'use strict';
 
     const $ = id => document.getElementById(id);
+    const UI_FONT_STACK = '"MiSans", "MiSans VF", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "HarmonyOS Sans", "vivo Sans", "OPPO Sans", "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Roboto", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif';
     const UNIT_DAYS = { '天': 1, '周': 7, '月': 30, '年': 365 };
 
     const SCHEMES = {
@@ -952,7 +951,7 @@
         const r = result;
         if (!r || r.n === 0 || w < 50) {
             ctx.fillStyle = 'rgba(107,102,94,0.5)';
-            ctx.font = '12px "DM Mono", monospace';
+            ctx.font = '12px ' + UI_FONT_STACK;
             ctx.textAlign = 'center';
             ctx.fillText('调整参数后生成曲线', w / 2, h / 2);
             chartLayout = null;
@@ -967,7 +966,7 @@
         // gridlines
         ctx.strokeStyle = 'rgba(255,255,255,0.05)';
         ctx.fillStyle = 'rgba(107,102,94,0.65)';
-        ctx.font = '9px "DM Mono", monospace';
+        ctx.font = '9px ' + UI_FONT_STACK;
         ctx.textAlign = 'right';
         const gls = [0, yMax / 2, yMax];
         for (const g of gls) {

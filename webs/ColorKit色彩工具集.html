@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ColorKit — 色彩工具集</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #08080b;
@@ -20,12 +17,13 @@
             --text-dim: #3a3832;
             --radius: 10px;
             --radius-sm: 6px;
+            --font-ui: 'MiSans', 'MiSans VF', system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'vivo Sans', 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Roboto', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'DM Mono', monospace;
+            font-family: var(--font-ui);
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
@@ -54,7 +52,7 @@
         }
 
         header h1 {
-            font-family: 'Instrument Serif', serif;
+            font-family: var(--font-ui);
             font-size: 26px;
             font-weight: 400;
             color: var(--accent);
@@ -253,7 +251,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             padding: 6px 9px;
-            font-family: 'DM Mono', monospace;
+            font-family: var(--font-ui);
             font-size: 11.5px;
             line-height: 1.5;
             color: var(--text);
@@ -293,7 +291,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             padding: 5px 9px;
-            font-family: 'DM Mono', monospace;
+            font-family: var(--font-ui);
             font-size: 11.5px;
             color: var(--text);
             outline: none;
@@ -625,7 +623,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius);
             padding: 14px 16px;
-            font-family: 'DM Mono', monospace;
+            font-family: var(--font-ui);
             font-size: 13px;
             line-height: 1.75;
             color: var(--text);
@@ -838,7 +836,7 @@
         .card-label {
             position: relative;
             z-index: 2;
-            font-family: 'DM Mono', monospace;
+            font-family: var(--font-ui);
             font-weight: 700;
             font-size: 13px;
             letter-spacing: 0.02em;
@@ -915,7 +913,7 @@
             border-radius: 6px;
             font-size: 12px;
             font-weight: 500;
-            font-family: 'DM Mono', monospace;
+            font-family: var(--font-ui);
             opacity: 0;
             transition: opacity 0.25s ease, transform 0.25s ease;
             z-index: 10000;

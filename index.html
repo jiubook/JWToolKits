@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JWToolKits — 工具集</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='12' height='12' rx='2' fill='%23f5c518'/%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #08080b;
@@ -18,8 +15,7 @@
             --text: #e4e0d6;
             --text-muted: #6b665e;
             --text-dim: #3a3832;
-            --mono: 'DM Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-            --serif: 'Instrument Serif', Georgia, serif;
+            --font-ui: 'MiSans', 'MiSans VF', system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'vivo Sans', 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Roboto', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -27,7 +23,7 @@
         body {
             background: var(--bg);
             color: var(--text);
-            font-family: var(--mono);
+            font-family: var(--font-ui);
             font-weight: 300;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
@@ -64,7 +60,7 @@
         }
 
         h1 {
-            font-family: var(--serif);
+            font-family: var(--font-ui);
             font-size: clamp(2.4rem, 6vw, 3.6rem);
             font-weight: 400;
             line-height: 1.05;
@@ -141,7 +137,7 @@
         .card:hover .arrow { color: var(--accent); transform: translate(3px, -3px); }
 
         .card h2 {
-            font-family: var(--serif);
+            font-family: var(--font-ui);
             font-size: 1.5rem;
             font-weight: 400;
             line-height: 1.15;

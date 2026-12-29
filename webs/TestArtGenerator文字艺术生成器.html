@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>文字艺术生成器 | Text Art Generator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #060608;
@@ -19,12 +16,13 @@
             --text-dim: #555;
             --border: #1a1a28;
             --radius: 8px;
+            --font-ui: 'MiSans', 'MiSans VF', system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'vivo Sans', 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Roboto', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
         }
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
             background: var(--bg);
             color: var(--text);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-ui);
             min-height: 100vh;
         }
         body::before {
@@ -47,7 +45,7 @@
         }
         header { text-align:center; margin-bottom:40px; }
         header h1 {
-            font-family:'Orbitron',sans-serif;
+            font-family: var(--font-ui);
             font-size: clamp(28px,6vw,52px);
             font-weight:900; letter-spacing:0.3em;
             color: var(--accent);
@@ -60,7 +58,7 @@
             width:100%; height:96px;
             background:var(--surface); border:1px solid var(--border);
             border-radius:var(--radius); color:var(--accent);
-            font-family:'JetBrains Mono',monospace; font-size:16px;
+            font-family: var(--font-ui); font-size:16px;
             padding:16px; resize:vertical; outline:none;
             transition: border-color .3s, box-shadow .3s;
         }
@@ -71,7 +69,7 @@
         .style-btn {
             background:var(--surface); border:1px solid var(--border);
             border-radius:6px; color:var(--text-dim);
-            font-family:'JetBrains Mono',monospace; font-size:12px;
+            font-family: var(--font-ui); font-size:12px;
             padding:8px 12px; cursor:pointer; transition:all .25s; white-space:nowrap;
         }
         .style-btn:hover { color:var(--text); border-color:#333; }
@@ -104,7 +102,7 @@
         .bar-actions { display:flex; gap:8px; }
         .copy-btn {
             background:none; border:1px solid var(--border); border-radius:4px;
-            color:var(--text-dim); font-family:'JetBrains Mono',monospace;
+            color:var(--text-dim); font-family: var(--font-ui);
             font-size:11px; padding:4px 12px; cursor:pointer; transition:all .25s;
         }
         .copy-btn:hover { border-color:var(--accent-dim); color:var(--accent); }
@@ -116,7 +114,7 @@
         .warn.show { display:block; }
         .output-scroll { padding:16px; overflow:auto; max-height:520px; }
         #output {
-            font-family:'JetBrains Mono','Cascadia Mono','Cascadia Code','Consolas','Courier New',monospace;
+            font-family: var(--font-ui);
             font-size:13px; line-height:1.12; color:var(--accent);
             white-space:pre; margin:0; min-height:84px; tab-size:4;
         }
@@ -338,9 +336,10 @@ function isWide(ch){
 }
 /** Ink rows a glyph needs (source-space): CJK/emoji are square, Latin is short. */
 function inkRows(g){ return (cp(g)>=0x1f000||isWide(g))?8:6; }
-const CJK_FONT='700 100px "Noto Sans SC","Noto Sans JP","Source Han Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans","Malgun Gothic","Segoe UI","Arial",sans-serif';
-const LATIN_FONT='700 100px "JetBrains Mono","Cascadia Mono","Consolas","DejaVu Sans Mono","Segoe UI",sans-serif';
-const EMOJI_FONT='700 100px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Sans SC",sans-serif';
+const UI_FONT_STACK='"MiSans", "MiSans VF", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "HarmonyOS Sans", "vivo Sans", "OPPO Sans", "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Roboto", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif';
+const CJK_FONT='700 100px '+UI_FONT_STACK;
+const LATIN_FONT='700 100px '+UI_FONT_STACK;
+const EMOJI_FONT='700 100px '+UI_FONT_STACK.replace('system-ui', '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", system-ui');
 const REPLACEMENT='\uFFFD';                       // the font's "missing glyph" probe
 function fontStackFor(g){
     const c=cp(g);
