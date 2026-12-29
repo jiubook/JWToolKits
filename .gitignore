@@ -10,6 +10,13 @@ dist/
 *.log
 *.tmp
 
+# Rust / Tauri 构建产物
+target/
+audio-speed/src-tauri/gen/
+
+# 本机快捷方式（仅本机使用）
+*.lnk
+
 # 本地提示词及约束
 agents.*.md
 agents.md
