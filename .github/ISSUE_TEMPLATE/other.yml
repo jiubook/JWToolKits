@@ -1,0 +1,12 @@
+name: 其他问题
+description: 使用咨询、文档反馈或其他不确定归类的问题
+title: "[其他] "
+labels: ["使用咨询"]
+body:
+  - type: textarea
+    id: content
+    attributes:
+      label: 请描述你的问题
+      description: 请尽量写清楚涉及的页面和具体情况
+    validations:
+      required: true

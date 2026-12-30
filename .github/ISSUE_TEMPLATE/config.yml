@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 在线使用 JWToolKits
+    url: "https://jiubook.github.io/JWToolKits/"
+    about: 打开工具首页，确认你访问的是最新版本
+  - name: 交流 3 群（推荐）
+    url: "https://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=uuq42cntoJMz_rRMrzWTuubiHe10DLZ8&authKey=5vrG3cm2TxvdHxQ5fr0fTuCUDZlAYSrzKjAURAtdpcTTDYlnPhjXY3DW03tQ1BIg&noverify=0&group_code=1003114997"
+    about: 群号 1003114997，使用问题也可以进群反馈

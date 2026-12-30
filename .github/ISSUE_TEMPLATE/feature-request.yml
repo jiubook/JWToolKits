@@ -1,0 +1,41 @@
+name: 功能建议
+description: 建议新增工具或改进现有工具
+title: "[建议] "
+labels: ["功能建议"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢建议！请尽量说明使用场景，方便判断新功能是否适合放进 JWToolKits。
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已经搜索过现有 Issue，确认没有重复建议
+          required: true
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 你想解决什么问题？现在是怎么处理的？
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 希望增加的功能
+      description: 请描述你希望工具具备什么功能、如何操作
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 补充信息
+      description: 可附参考链接、截图或其他说明
+    validations:
+      required: false
