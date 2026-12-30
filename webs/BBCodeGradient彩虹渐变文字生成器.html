@@ -920,6 +920,45 @@
     </style>
 </head>
 <body>
+<!-- JWToolKits 站点导航：返回首页 / 开源仓库 / Star / License -->
+<style>
+    .jw-nav {
+        position: relative;
+        z-index: 1001;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #0e0e13;
+        border-bottom: 1px solid #1c1c24;
+        font-family: var(--font-ui);
+        font-size: 12px;
+        line-height: 1;
+    }
+    .jw-nav a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 10px;
+        border: 1px solid #26262f;
+        border-radius: 6px;
+        color: #b9b4a8;
+        text-decoration: none;
+        transition: color .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .jw-nav a:hover,
+    .jw-nav a:focus-visible { color: #f5c518; border-color: #f5c518; background: rgba(245, 197, 24, .08); outline: none; }
+    .jw-nav .jw-star { color: #f5c518; border-color: rgba(245, 197, 24, .45); }
+    .jw-nav .jw-license { color: #6b665e; }
+</style>
+<nav class="jw-nav" aria-label="JWToolKits 站点导航">
+    <a class="jw-back" href="../index.html">← 返回首页</a>
+    <a href="https://github.com/jiubook/JWToolKits" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+    <a class="jw-star" href="https://github.com/jiubook/JWToolKits" target="_blank" rel="noopener noreferrer">★ Star</a>
+    <a class="jw-license" href="https://github.com/jiubook/JWToolKits/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0 License</a>
+</nav>
 <div class="app">
     <header class="hero">
         <div class="hero-copy">
@@ -1081,7 +1120,7 @@
 
     <footer class="footer">
         <span>JWToolKits · BBCode Gradient Generator</span>
-        <span>参考 <a href="https://github.com/Exsper/colorcode" target="_blank" rel="noreferrer noopener">Exsper/colorcode</a> · 零构建 · 无外部依赖</span>
+        <span>零构建 · 无外部依赖</span>
     </footer>
 </div>
 

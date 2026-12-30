@@ -193,6 +193,30 @@
 
         footer code { color: var(--text-muted); }
 
+        .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+        footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        footer a:hover, footer a:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+
+        .star-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.7rem;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .star-btn:hover, .star-btn:focus-visible { border-color: var(--accent); color: var(--accent); }
+
         /* 无 JS 时的兜底提示：manifest 说明它由脚本登记 */
         .noscript {
             margin-top: 2rem;
@@ -235,9 +259,13 @@
             </noscript>
         </main>
 
+        <!-- 目录约定：webs/ 放页面 · tests/ 放测试 · cache/ 放缓存；新增页面后请同步登记到本文件顶部的 window.TOOLS 并运行 node tests/verify-index.mjs -->
         <footer>
-            <span><code>webs/</code> 放页面 · <code>tests/</code> 放测试 · <code>cache/</code> 放缓存</span>
-            <span>新增页面后请同步登记到本文件顶部的 <code>window.TOOLS</code> 并运行 <code>node tests/verify-index.mjs</code></span>
+            <span>JWToolKits · <a href="https://github.com/jiubook/JWToolKits/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0 License</a></span>
+            <span class="footer-links">
+                <a href="https://github.com/jiubook/JWToolKits" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+                <a class="star-btn" href="https://github.com/jiubook/JWToolKits" target="_blank" rel="noopener noreferrer">★ Star</a>
+            </span>
         </footer>
     </div>
 

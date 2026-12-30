@@ -585,6 +585,45 @@
 </style>
 </head>
 <body>
+<!-- JWToolKits 站点导航：返回首页 / 开源仓库 / Star / License -->
+<style>
+  .jw-nav {
+    position: relative;
+    z-index: 1001;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #161614;
+    border-bottom: 1px solid #2a2a26;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1;
+  }
+  .jw-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border: 1px solid #2a2a26;
+    border-radius: 6px;
+    color: #9a9590;
+    text-decoration: none;
+    transition: color .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .jw-nav a:hover,
+  .jw-nav a:focus-visible { color: #d4a843; border-color: #d4a843; background: rgba(212, 168, 67, .08); outline: none; }
+  .jw-nav .jw-star { color: #d4a843; border-color: rgba(212, 168, 67, .45); }
+  .jw-nav .jw-license { color: #5e5a55; }
+</style>
+<nav class="jw-nav" aria-label="JWToolKits 站点导航">
+  <a class="jw-back" href="../index.html">← 返回首页</a>
+  <a href="https://github.com/jiubook/JWToolKits" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+  <a class="jw-star" href="https://github.com/jiubook/JWToolKits" target="_blank" rel="noopener noreferrer">★ Star</a>
+  <a class="jw-license" href="https://github.com/jiubook/JWToolKits/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0 License</a>
+</nav>
 
 <div class="app">
   <header>
