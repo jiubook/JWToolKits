@@ -136,11 +136,26 @@
 
         .card:hover .arrow { color: var(--accent); transform: translate(3px, -3px); }
 
+        .card .titles {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
         .card h2 {
             font-family: var(--font-ui);
-            font-size: 1.5rem;
-            font-weight: 400;
-            line-height: 1.15;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .card .en {
+            flex: 0 0 auto;
+            color: var(--accent);
+            font-size: 0.86rem;
+            font-style: italic;
+            line-height: 1.4;
         }
 
         .card p {
@@ -232,35 +247,41 @@
          *
          * 约定：新增/删除 webs/ 下的页面后，必须同步更新本数组，
          * 然后运行 `node tests/verify-index.mjs` 校验（它会比对磁盘实际文件）。
+         * 字段：name 英文名 / nameZh 中文标题 / desc 介绍 / tags 标签 / href 页面文件名。
          */
         window.TOOLS = [
             {
                 name: 'ColorKit',
-                desc: '色彩工具集。调色板生成、颜色格式互转、对比度与取色，粘贴色值即可用。',
+                nameZh: '色彩工具集',
+                desc: '调色板生成、颜色格式互转、对比度与取色，粘贴色值即可用。',
                 tags: ['颜色', '调色板', '对比度'],
                 href: 'ColorKit色彩工具集.html'
             },
             {
                 name: 'TestArtGenerator',
-                desc: '文字艺术生成器。把普通文本转成装饰体、方块体、渐变体、点阵等字符画，可复制或下载为 txt。',
+                nameZh: '文字艺术生成器',
+                desc: '把普通文本转成装饰体、方块体、渐变体、点阵等字符画，可复制或下载为 txt。',
                 tags: ['字符画', '文本', '导出'],
                 href: 'TestArtGenerator文字艺术生成器.html'
             },
             {
                 name: 'srt2txt',
-                desc: '字幕转纯文本。读取 srt 字幕并剥离序号与时间轴，输出可直接使用的台词文本。',
+                nameZh: '字幕文件转为纯文本',
+                desc: '读取 srt 字幕并剥离序号与时间轴，输出可直接使用的台词文本。',
                 tags: ['字幕', 'srt', '文本'],
                 href: 'srt2txt字幕文件转为纯文本.html'
             },
             {
                 name: 'CheckinReward',
-                desc: '签到连续奖励配置器。按天配置连续签到奖励梯度，生成配置文本，支持复制与下载。',
+                nameZh: '签到连续奖励配置器',
+                desc: '按天配置连续签到奖励梯度，生成配置文本，支持复制与下载。',
                 tags: ['配置', '签到', '导出'],
                 href: 'CheckinReward签到连续奖励配置.html'
             },
             {
                 name: 'BBCodeGradient',
-                desc: 'BBCode 彩虹渐变文字生成器。输入文字并添加多个色标，逐字生成多色渐变的 BBCode / HTML 颜色标签。',
+                nameZh: 'BBCode 彩虹渐变文字生成器',
+                desc: '输入文字并添加多个色标，逐字生成多色渐变的 BBCode / HTML 颜色标签。',
                 tags: ['BBCode', '渐变', '文字'],
                 href: 'BBCodeGradient彩虹渐变文字生成器.html'
             }
@@ -273,7 +294,7 @@
             const card = document.createElement('a')
             card.className = 'card'
             card.href = 'webs/' + tool.href
-            card.setAttribute('aria-label', tool.name + ' — ' + tool.desc)
+            card.setAttribute('aria-label', tool.nameZh + ' — ' + tool.name + ' — ' + tool.desc)
 
             const top = document.createElement('div')
             top.className = 'card-top'
@@ -285,8 +306,17 @@
             arrow.textContent = '↗'
             top.append(num, arrow)
 
-            const title = document.createElement('h2')
-            title.textContent = tool.name
+            const titles = document.createElement('div')
+            titles.className = 'titles'
+
+            const titleZh = document.createElement('h2')
+            titleZh.textContent = tool.nameZh
+
+            const titleEn = document.createElement('p')
+            titleEn.className = 'en'
+            titleEn.textContent = tool.name
+
+            titles.append(titleZh, titleEn)
 
             const desc = document.createElement('p')
             desc.textContent = tool.desc
@@ -300,7 +330,7 @@
                 tags.append(tag)
             })
 
-            card.append(top, title, desc, tags)
+            card.append(top, titles, desc, tags)
             grid.append(card)
         })
 

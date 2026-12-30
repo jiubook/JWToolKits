@@ -32,14 +32,14 @@ function main () {
 
   const missing = tools.filter((t) => !present.has(t.href))   // 登记了但文件不在
   const orphan = onDisk.filter((f) => !registered.has(f))     // 文件在但没登记
-  const badField = tools.filter((t) => !t.name || !t.desc || !t.href)
+  const badField = tools.filter((t) => !t.name || !t.nameZh || !t.desc || !t.href)
 
   console.log(`index.html 登记 ${tools.length} 个工具，webs/ 实际有 ${onDisk.length} 个页面`)
 
   let failed = false
   if (badField.length) {
     failed = true
-    console.error(`\n✗ 有 ${badField.length} 条清单缺字段（name/desc/href 均为必填）：`)
+    console.error(`\n✗ 有 ${badField.length} 条清单缺字段（name/nameZh/desc/href 均为必填）：`)
     badField.forEach((t) => console.error(`    ${JSON.stringify(t)}`))
   }
   if (missing.length) {
